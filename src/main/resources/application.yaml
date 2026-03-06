@@ -1,3 +1,25 @@
 spring:
   application:
     name: Case-Service
+
+server:
+  port: ${SERVER_PORT}
+
+
+jwt:
+  secret: ${JWT_SECRET}
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    prometheus:
+      access: NONE
+
+
+springdoc:
+  swagger-ui:
+    enabled: false

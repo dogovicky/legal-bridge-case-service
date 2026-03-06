@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<flyway.version>10.20.0</flyway.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -49,10 +50,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.flywaydb</groupId>
-			<artifactId>flyway-database-postgresql</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springdoc</groupId>
@@ -106,6 +103,19 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- Flyway Migration -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+			<version>${flyway.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+			<version>${flyway.version}</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -132,6 +142,22 @@
 							<artifactId>lombok</artifactId>
 						</exclude>
 					</excludes>
+				</configuration>
+			</plugin>
+			<!-- Flyway DB plugin -->
+			<plugin>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-maven-plugin</artifactId>
+				<version>${flyway.version}</version>
+				<configuration>
+					<!--suppress UnresolvedMavenProperty -->
+					<url>${env.DB_URL}</url>
+					<!--suppress UnresolvedMavenProperty -->
+					<user>${env.DB_USER}</user>
+					<!--suppress UnresolvedMavenProperty -->
+					<password>${env.DB_PASSWORD}</password>
+					<driver>org.postgresql.Driver</driver>
+					<schemas>public</schemas>
 				</configuration>
 			</plugin>
 		</plugins>
