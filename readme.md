@@ -171,7 +171,7 @@ Events are published to RabbitMQ using the **Outbox Pattern** and serialized wit
 
 **Exchange:** `legal_bridge.events` (topic, durable)
 
-Consumers must bind their queues to the exact routing key. See the [legal-bridge-contracts](https://github.com/imbizzo-technologies/legal-bridge-contracts) repository for Protobuf definitions.
+Consumers must bind their queues to the exact routing key. See the [legal-bridge-event-contracts](https://github.com/imbizzo-technologies/legal-bridge-event-contracts) repository for Protobuf definitions.
 
 ---
 
