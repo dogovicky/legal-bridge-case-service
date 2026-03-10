@@ -25,16 +25,17 @@ public class Case {
     private UUID id;
 
     @Column(nullable = false)
-    private UUID clientId;
+    private UUID clientId; // Extract from JWT
 
     @Column(nullable = false)
-    private UUID caseTypeId;
+    private UUID caseTypeId; // Selected from a dropdown fetched from the DB
 
     @Column(nullable = false, unique = true)
-    private String caseNumber;
+    private String caseNumber; // Auto Generated
 
     @Column(nullable = false)
     private String title;
+
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -51,7 +52,7 @@ public class Case {
     private Boolean isRemoteOk = false;
 
     @Enumerated(EnumType.STRING)
-    private CaseStatus caseStatus;
+    private CaseStatus caseStatus; // Set to Open when user creates a case
 
     private Boolean isAnonymous = false;
 
