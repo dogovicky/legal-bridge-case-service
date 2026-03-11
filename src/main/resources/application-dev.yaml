@@ -14,6 +14,15 @@ spring:
     url: ${DB_URL}
     schemas: public
 
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      username: ${REDIS_USER}
+      password: ${REDIS_PASSWORD}
+      timeout: ${REDIS_TIMEOUT}
+
+
 
 management:
   endpoints:
