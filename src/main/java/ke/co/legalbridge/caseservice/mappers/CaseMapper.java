@@ -1,6 +1,7 @@
 package ke.co.legalbridge.caseservice.mappers;
 
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
+import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
 import ke.co.legalbridge.caseservice.model.Case;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -30,5 +31,7 @@ public interface CaseMapper {
     @Mapping(target = "caseStatusHistory", ignore = true)
     @Mapping(target = "caseActivityLogs", ignore = true)
     Case createCaseDtoToCase(CreateCaseDTO caseDTO);
+
+    CaseViewDTO createCaseViewFronCase(Case caseEntity);
 
 }

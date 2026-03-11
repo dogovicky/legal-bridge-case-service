@@ -2,6 +2,7 @@ package ke.co.legalbridge.caseservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
@@ -9,6 +10,7 @@ import org.springframework.context.annotation.ComponentScan;
 		"ke.co.legalbridge.caseservice",
 		"ke.co.legalbridge.sharedlibraries"
 })
+@EnableFeignClients(basePackages = "ke.co.legalbridge.caseservice.clients")
 public class CaseServiceApplication {
 
 	static void main(String[] args) {

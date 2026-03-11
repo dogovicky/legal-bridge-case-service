@@ -2,7 +2,7 @@ package ke.co.legalbridge.caseservice.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
-import ke.co.legalbridge.caseservice.service.CreateCaseService;
+import ke.co.legalbridge.caseservice.service.CaseManagementService;
 import ke.co.legalbridge.sharedlibraries.response.ApiResponse;
 import ke.co.legalbridge.sharedlibraries.response.ResponseEntityBuilder;
 import lombok.RequiredArgsConstructor;
@@ -18,13 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Tag(name = "Case Management Service", description = "Handles all Case related requests")
 @PreAuthorize("hasRole('CLIENT')")
-public class CreateCaseController {
+public class CaseManagementController {
 
-    private final CreateCaseService createCaseService;
+    private final CaseManagementService caseManagementService;
 
     @PostMapping("/create-case")
     public ResponseEntity<ApiResponse<String>> createCase(@RequestBody CreateCaseDTO caseDTO) {
-        return ResponseEntityBuilder.ok(createCaseService.createCase(caseDTO)).build();
+        return ResponseEntityBuilder.ok(caseManagementService.createCase(caseDTO)).build();
     }
 
 }

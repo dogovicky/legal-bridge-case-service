@@ -1,0 +1,21 @@
+package ke.co.legalbridge.caseservice.dto.response;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+
+public record CaseViewDTO(
+        String email,
+        String caseTypeName,
+        String caseNumber,
+        String title,
+        String description,
+        String urgencyLevel,
+        BigDecimal budgetMin,
+        BigDecimal budgetMax,
+        String locationCity,
+        String caseStatus,
+        Boolean isRemoteOk,
+        Boolean isAnonymous,
+        LocalDateTime publishedOn
+) {}
