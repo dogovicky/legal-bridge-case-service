@@ -38,6 +38,7 @@ public class CaseManagementService {
     private final CaseMapper caseMapper;
     private final CaseRepository caseRepository;
     private final CaseNumberGenerator caseNumberGenerator;
+    private final CaseTypeService caseTypeService;
 
     private final String SERVICE_NAME = "Create-Case-Service";
 
@@ -78,10 +79,27 @@ public class CaseManagementService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.CASE_NOT_FOUND, "Case not found"));
 
         // If Case exists, fetch owner details and case type name, fetch details via API
+        String caseTypeName = caseTypeService.getCaseTypeName(caseEntity.getCaseTypeId());
+
+        // Fetch email only if use is not anonymous
 
         // Create case view
-        CaseViewDTO caseViewDTO = caseMapper.createCaseViewFronCase(caseEntity);
-        return caseViewDTO;
+        CaseViewDTO caseViewDTO = caseMapper.createCaseViewFromCase(caseEntity);
+        return new CaseViewDTO(
+                "email",                          // from userClient
+                caseTypeName,                   // from caseTypeCache
+                caseViewDTO.caseNumber(),
+                caseViewDTO.title(),
+                caseViewDTO.description(),
+                caseViewDTO.urgencyLevel(),
+                caseViewDTO.budgetMin(),
+                caseViewDTO.budgetMax(),
+                caseViewDTO.locationCity(),
+                caseViewDTO.caseStatus(),
+                caseViewDTO.isRemoteOk(),
+                caseViewDTO.isAnonymous(),
+                caseViewDTO.publishedOn()
+        );
     }
 
     // ================== HELPER METHODS ===============

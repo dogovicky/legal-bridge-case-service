@@ -1,9 +1,11 @@
 package ke.co.legalbridge.caseservice.dto.response;
 
+import lombok.Builder;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-
+@Builder
 public record CaseViewDTO(
         String email,
         String caseTypeName,

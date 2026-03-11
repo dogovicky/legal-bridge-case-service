@@ -3,10 +3,7 @@ package ke.co.legalbridge.caseservice.mappers;
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
 import ke.co.legalbridge.caseservice.model.Case;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.NullValuePropertyMappingStrategy;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 @Mapper(
         componentModel = "spring",
@@ -32,6 +29,11 @@ public interface CaseMapper {
     @Mapping(target = "caseActivityLogs", ignore = true)
     Case createCaseDtoToCase(CreateCaseDTO caseDTO);
 
-    CaseViewDTO createCaseViewFronCase(Case caseEntity);
+    @Mapping(target = "email", ignore = true)
+    @Mapping(target = "caseTypeName", ignore = true)
+    @Mapping(target = "publishedOn", source = "createdAt")
+    @Mapping(target = "urgencyLevel", expression = "java(caseEntity.getUrgencyLevel().name())")
+    @Mapping(target = "caseStatus", expression = "java(caseEntity.getCaseStatus().name())")
+    CaseViewDTO createCaseViewFromCase(Case caseEntity);
 
 }
