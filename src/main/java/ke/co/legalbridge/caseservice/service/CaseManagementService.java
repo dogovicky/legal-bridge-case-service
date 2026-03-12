@@ -1,7 +1,10 @@
 package ke.co.legalbridge.caseservice.service;
 
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
+import ke.co.legalbridge.caseservice.dto.request.UpdateCaseStatusDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
+import ke.co.legalbridge.caseservice.exceptions.CaseAlreadyClosedException;
+import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.mappers.CaseMapper;
 import ke.co.legalbridge.caseservice.model.Case;
 import ke.co.legalbridge.caseservice.repository.CaseRepository;
@@ -72,21 +75,46 @@ public class CaseManagementService {
 
     // View Case details
     public CaseViewDTO viewCaseDetails(String caseNumber) {
-        // Any role can view case details
-
         // Fetch case using case number
         Case caseEntity = caseRepository.findByCaseNumber(caseNumber)
                 .orElseThrow(() -> new BusinessException(ErrorCode.CASE_NOT_FOUND, "Case not found"));
 
-        // If Case exists, fetch owner details and case type name, fetch details via API
-        String caseTypeName = caseTypeService.getCaseTypeName(caseEntity.getCaseTypeId());
+        return buildCaseView(caseEntity);
+    }
 
-        // Fetch email only if use is not anonymous
+    // Update case status
+    @Transactional
+    public CaseViewDTO updateCaseStatus(UpdateCaseStatusDTO caseStatusDTO) {
+        // Verify ownership: Find case by CaseNumber and ClientId
+        Case caseEntity = caseRepository.findByCaseNumberAndClientId(caseStatusDTO.caseNumber(), caseStatusDTO.clientId())
+                .orElseThrow(() -> new CaseNotFoundException("Case not found"));
 
-        // Create case view
+        // Check current case status (should not be closed)
+        if (caseEntity.getCaseStatus().equals(CaseStatus.CLOSED)) {
+            throw new CaseAlreadyClosedException("Case has been closed");
+        }
+
+        // Update case status depending on user's requirement
+        caseEntity.setCaseStatus(CaseStatus.valueOf(caseStatusDTO.status()));
+        caseRepository.save(caseEntity);
+        return buildCaseView(caseEntity);
+    }
+
+    // ================== HELPER METHODS ===============
+    private UUID getCurrentUserId() {
+        String userId = SecurityContextUtil.getCurrentUserId();
+        if (userId == null) {
+            throw AuthSecurityException.unauthorized(SERVICE_NAME);
+        }
+        return UUID.fromString(userId);
+    }
+
+    private CaseViewDTO buildCaseView(Case caseEntity) {
+        String email = getClientsEmail(caseEntity.getClientId());
+        String caseTypeName = getCaseTypeName(caseEntity.getCaseTypeId());
         CaseViewDTO caseViewDTO = caseMapper.createCaseViewFromCase(caseEntity);
         return new CaseViewDTO(
-                "email",                          // from userClient
+                email,                        // from userClient
                 caseTypeName,                   // from caseTypeCache
                 caseViewDTO.caseNumber(),
                 caseViewDTO.title(),
@@ -102,13 +130,13 @@ public class CaseManagementService {
         );
     }
 
-    // ================== HELPER METHODS ===============
-    private UUID getCurrentUserId() {
-        String userId = SecurityContextUtil.getCurrentUserId();
-        if (userId == null) {
-            throw AuthSecurityException.unauthorized(SERVICE_NAME);
-        }
-        return UUID.fromString(userId);
+    private String getCaseTypeName(UUID caseTypeId) {
+        return caseTypeService.getCaseTypeName(caseTypeId);
+    }
+
+    private String getClientsEmail(UUID clientId) {
+        // TODO: Implement feign client to fetch user's email if not anonymous
+        return null;
     }
 
 }

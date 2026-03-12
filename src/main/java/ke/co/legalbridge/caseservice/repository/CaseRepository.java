@@ -12,4 +12,6 @@ public interface CaseRepository extends JpaRepository<Case, UUID> {
 
     Optional<Case> findByCaseNumber(String caseNumber);
 
+    Optional<Case> findByCaseNumberAndClientId(String caseNumber, UUID clientId);
+
 }
