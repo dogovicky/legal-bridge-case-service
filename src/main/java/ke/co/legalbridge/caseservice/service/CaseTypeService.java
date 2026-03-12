@@ -6,9 +6,6 @@ import ke.co.legalbridge.caseservice.dto.clients.CaseTypeDTO;
 import ke.co.legalbridge.caseservice.dto.clients.CaseTypesDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -26,8 +23,6 @@ public class CaseTypeService {
     private final CaseTypesClient caseTypesClient;
     private Map<UUID, String> cache = new ConcurrentHashMap<>();
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Cacheable(value = "caseTypes", key = "'all'")
     public Set<CaseTypeDTO> getAllCaseTypes() {
         log.info("========= Getting case types =========");
         return caseTypesClient.getAllCaseTypes().caseTypes();
@@ -35,12 +30,22 @@ public class CaseTypeService {
 
     @PostConstruct
     public void loadCache() {
-        refreshCache();
+        try {
+            refreshCache();
+        } catch (Exception ex) {
+            log.warn("Could not load case types cache on startup, will retry on next refresh: {}", ex.getMessage());
+        }
     }
 
-    @Scheduled(fixedRateString = "services.case-types.cache-ttl:3600000")
+    @Scheduled(fixedRateString = "${services.case-types.cache-ttl:3600000}")
     public void refreshCache() {
         CaseTypesDTO response = caseTypesClient.getAllCaseTypes();
+
+        if (response == null || response.caseTypes() == null) {
+            log.warn("Received null response from profile-service, skipping cache refresh");
+            return;
+        }
+
         cache = response.caseTypes().stream()
                 .collect(Collectors.toMap(CaseTypeDTO::id, CaseTypeDTO::name));
     }
