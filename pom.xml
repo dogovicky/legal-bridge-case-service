@@ -170,12 +170,12 @@
 		</dependency>
 
 
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<version>2.2.224</version>
-			<scope>test</scope>
-		</dependency>
+<!--		<dependency>-->
+<!--			<groupId>com.h2database</groupId>-->
+<!--			<artifactId>h2</artifactId>-->
+<!--			<version>2.2.224</version>-->
+<!--			<scope>test</scope>-->
+<!--		</dependency>-->
 
 	</dependencies>
 
@@ -216,21 +216,21 @@
 				</configuration>
 			</plugin>
 			<!-- Flyway DB plugin -->
-			<plugin>
-				<groupId>org.flywaydb</groupId>
-				<artifactId>flyway-maven-plugin</artifactId>
-				<version>${flyway.version}</version>
-				<configuration>
-					<!--suppress UnresolvedMavenProperty -->
-					<url>${env.DB_URL}</url>
-					<!--suppress UnresolvedMavenProperty -->
-					<user>${env.DB_USER}</user>
-					<!--suppress UnresolvedMavenProperty -->
-					<password>${env.DB_PASSWORD}</password>
-					<driver>org.postgresql.Driver</driver>
-					<schemas>public</schemas>
-				</configuration>
-			</plugin>
+<!--			<plugin>-->
+<!--				<groupId>org.flywaydb</groupId>-->
+<!--				<artifactId>flyway-maven-plugin</artifactId>-->
+<!--				<version>${flyway.version}</version>-->
+<!--				<configuration>-->
+<!--					&lt;!&ndash;suppress UnresolvedMavenProperty &ndash;&gt;-->
+<!--					<url>${env.DB_URL}</url>-->
+<!--					&lt;!&ndash;suppress UnresolvedMavenProperty &ndash;&gt;-->
+<!--					<user>${env.DB_USER}</user>-->
+<!--					&lt;!&ndash;suppress UnresolvedMavenProperty &ndash;&gt;-->
+<!--					<password>${env.DB_PASSWORD}</password>-->
+<!--					<driver>org.postgresql.Driver</driver>-->
+<!--					<schemas>public</schemas>-->
+<!--				</configuration>-->
+<!--			</plugin>-->
 
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>

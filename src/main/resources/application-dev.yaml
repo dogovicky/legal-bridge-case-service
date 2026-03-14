@@ -5,6 +5,16 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
   flyway:
     enabled: false
     baseline-on-migrate: true
@@ -45,6 +55,7 @@ logging:
     org:
       hibernate:
         SQL: DEBUG
+
 
         orm:
           jdbc:

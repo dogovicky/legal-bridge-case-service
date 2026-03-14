@@ -5,6 +5,7 @@ target/
 !**/src/test/**/target/
 
 local.env
+settings.xml
 
 ### STS ###
 .apt_generated
