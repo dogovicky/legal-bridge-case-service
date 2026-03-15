@@ -8,7 +8,7 @@ ARG GITHUB_TOKEN
 COPY settings.xml .
 COPY . .
 
-RUN ./mvnw clean package -DskipTests -s settings.xml
+RUN ./mvnw clean package -DskipTests -Dflyway.skip=true -s settings.xml
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
