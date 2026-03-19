@@ -75,4 +75,7 @@ public class Case {
     @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
     private List<CaseActivityLog> caseActivityLogs = new ArrayList<>();
 
+    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
+    private Set<CaseHandleRequest>  caseHandleRequests = new HashSet<>();
+
 }

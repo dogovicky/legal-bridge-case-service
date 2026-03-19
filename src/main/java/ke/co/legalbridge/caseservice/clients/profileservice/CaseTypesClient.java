@@ -1,6 +1,6 @@
 package ke.co.legalbridge.caseservice.clients.profileservice;
 
-import ke.co.legalbridge.caseservice.dto.clients.CaseTypesDTO;
+import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypesDTO;
 import ke.co.legalbridge.caseservice.fallbacks.CaseTypeClientFallback;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

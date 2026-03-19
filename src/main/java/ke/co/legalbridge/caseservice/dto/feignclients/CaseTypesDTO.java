@@ -1,4 +1,4 @@
-package ke.co.legalbridge.caseservice.dto.clients;
+package ke.co.legalbridge.caseservice.dto.feignclients;
 
 import java.io.Serializable;
 import java.util.Set;

@@ -1,8 +1,8 @@
 package ke.co.legalbridge.caseservice;
 
 import ke.co.legalbridge.caseservice.clients.profileservice.CaseTypesClient;
-import ke.co.legalbridge.caseservice.dto.clients.CaseTypeDTO;
-import ke.co.legalbridge.caseservice.dto.clients.CaseTypesDTO;
+import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypeDTO;
+import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypesDTO;
 import ke.co.legalbridge.caseservice.service.CaseTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +12,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
