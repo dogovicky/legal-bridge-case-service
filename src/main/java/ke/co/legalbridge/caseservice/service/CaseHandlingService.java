@@ -55,7 +55,7 @@ public class CaseHandlingService {
         }
 
         // Prevent duplicates
-        if (requestRepository.existsByCaseIdAndTargetId(handleRequestDTO.caseId(), handleRequestDTO.targetId())) {
+        if (requestRepository.existsByCaseEntity_IdAndTargetId(handleRequestDTO.caseId(), handleRequestDTO.targetId())) {
             return "Request already exists, please wait for the response";
         }
 

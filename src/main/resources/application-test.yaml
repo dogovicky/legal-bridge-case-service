@@ -20,6 +20,19 @@ spring:
       password: ${REDIS_PASSWORD}
       timeout: ${REDIS_TIMEOUT}
 
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+
+    exchanges:
+      caseCreated: case.created.x
+    queue-bindings:
+      caseCreated: q.case-created
+    routing-keys:
+      caseCreated: CaseCreatedEvent
+
 logging:
   level:
     root: warn

@@ -10,6 +10,6 @@ import java.util.UUID;
 @Repository
 public interface CaseHandleRequestRepository extends JpaRepository<CaseHandleRequest, UUID> {
 
-    boolean existsByCaseIdAndTargetId(UUID caseId, UUID targetId);
+    boolean existsByCaseEntity_IdAndTargetId(UUID caseId, UUID targetId);
 
 }

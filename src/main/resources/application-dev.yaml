@@ -40,9 +40,9 @@ spring:
     password: ${RABBITMQ_PASSWORD}
 
     exchanges:
-      caseCreatedExchange: case.created.x
+      caseCreated: case.created.x
     queue-bindings:
-      caseCreatedQueue: q.case-created
+      caseCreated: q.case-created
     routing-keys:
       caseCreatedKey: CaseCreatedEvent
 
