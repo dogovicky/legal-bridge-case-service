@@ -33,7 +33,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class CaseHandlingServiceTest {
+public class CaseHandlingRequestServiceTest {
 
     @Mock private CaseRepository caseRepository;
     @Mock private CaseHandleRequestRepository requestRepository;

@@ -26,4 +26,6 @@ public interface CaseHandleRequestRepository extends JpaRepository<CaseHandleReq
             "AND hr.status = PENDING")
     void cancelOtherRequests(@Param("caseId") UUID caseId, @Param("acceptedTargetId") UUID acceptedTargetId);
 
+    Optional<CaseHandleRequest> findByCaseEntity_Id(UUID caseId);
+
 }
