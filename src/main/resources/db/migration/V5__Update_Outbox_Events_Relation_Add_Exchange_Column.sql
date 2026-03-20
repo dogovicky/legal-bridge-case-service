@@ -1,0 +1,1 @@
+ALTER TABLE outbox_events ADD COLUMN exchange VARCHAR(100) NOT NULL;

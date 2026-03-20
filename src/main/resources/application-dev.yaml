@@ -39,12 +39,21 @@ spring:
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASSWORD}
 
-    exchanges:
-      caseCreated: case.created.x
-    queue-bindings:
-      caseCreated: q.case-created
-    routing-keys:
-      caseCreatedKey: CaseCreatedEvent
+    bindings:
+      caseCreated:
+        exchange: x.case-created
+        queue: q.case-created
+        routing-key: CaseCreatedEvent
+
+      caseAssignment:
+        exchange: x.case-assigned
+        queue: q.case-assigned
+        routing-key: CaseAssignedEvent
+
+      caseClosed:
+        exchange: x.case-closed
+        queue: q.case-closed
+        routing-key: CaseClosedEvent
 
 
 

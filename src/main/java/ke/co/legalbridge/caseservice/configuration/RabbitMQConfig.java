@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Configuration
 @RequiredArgsConstructor
@@ -61,39 +62,19 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Map<String, Exchange> exchanges() {
-        return properties.getExchanges().entrySet().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, entry -> new DirectExchange(entry.getValue())));
-    }
-
-    @Bean
-    public Map<String, Queue> queues() {
-        return properties.getQueueBindings().entrySet().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, entry -> new Queue(entry.getValue())));
-    }
-
-    @Bean
     public Declarables bindings() {
-        return new Declarables(properties.getRoutingKeys().entrySet()
-                .stream().map(entry -> {
-                    String routingKeyName = entry.getKey();
-                    String routingKeyValue = entry.getValue();
-
-                    // explicit lookup — no fragile string splitting
-                    String queueName = properties.getQueueBindings().get(routingKeyName);
-
-                    String exchangeName = properties.getExchanges().entrySet()
-                            .stream()
-                            .filter(e -> routingKeyName.startsWith(e.getKey()))
-                            .map(Map.Entry::getValue)
-                            .findFirst()
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "No matching exchange for routing key: " + routingKeyName));
-
-                    return BindingBuilder.bind(new Queue(queueName, true))
-                            .to(new DirectExchange(exchangeName))
-                            .with(routingKeyValue);
-                }).toList());
+        return new Declarables(
+                properties.getBindings().values().stream()
+                        .flatMap(binding -> {
+                            Queue queue = new Queue(binding.getQueue(), true);
+                            DirectExchange exchange = new DirectExchange(binding.getExchange(), true, false);
+                            Binding bind = BindingBuilder.bind(queue)
+                                    .to(exchange)
+                                    .with(binding.getRoutingKey());
+                            return Stream.of(queue, exchange, bind);
+                        })
+                        .toList()
+        );
     }
 
 }

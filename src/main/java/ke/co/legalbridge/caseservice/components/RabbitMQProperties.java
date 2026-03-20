@@ -13,8 +13,14 @@ import java.util.Map;
 @Setter
 public class RabbitMQProperties {
 
-    private Map<String, String> exchanges;
-    private Map<String, String> queueBindings;
-    private Map<String, String> routingKeys;
+    private Map<String, EventBinding> bindings;
+
+    @Getter
+    @Setter
+    public static class EventBinding {
+        private String exchange;
+        private String queue;
+        private String routingKey;
+    }
 
 }
