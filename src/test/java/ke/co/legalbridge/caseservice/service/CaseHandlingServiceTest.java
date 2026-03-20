@@ -1,6 +1,6 @@
 package ke.co.legalbridge.caseservice.service;
 
-import ke.co.legalbridge.caseservice.dto.client.HandleRequestDTO;
+import ke.co.legalbridge.caseservice.dto.handlerequests.HandleRequestDTO;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.model.Case;
 import ke.co.legalbridge.caseservice.model.enums.HandleRequestStatus;

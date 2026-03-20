@@ -1,4 +1,4 @@
-package ke.co.legalbridge.caseservice.dto.client;
+package ke.co.legalbridge.caseservice.dto.handlerequests;
 
 import java.util.UUID;
 
