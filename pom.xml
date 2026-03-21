@@ -182,6 +182,18 @@
 			<scope>test</scope>
 		</dependency>
 
+		<dependency>
+			<groupId>com.google.protobuf</groupId>
+			<artifactId>protobuf-java</artifactId>
+			<version>4.28.2</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.google.protobuf</groupId>
+			<artifactId>protobuf-java-util</artifactId>
+			<version>4.28.2</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -248,7 +260,7 @@
 						</goals>
 						<configuration>
 							<sources>
-								<source>contracts/generated/java/ke/co/legalbridge/case</source>
+								<source>contracts/generated/java/ke/co/legalbridge/caseevents</source>
 							</sources>
 						</configuration>
 					</execution>

@@ -7,7 +7,10 @@ import ke.co.legalbridge.caseservice.exceptions.CaseAlreadyClosedException;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.mappers.CaseMapper;
 import ke.co.legalbridge.caseservice.model.Case;
+import ke.co.legalbridge.caseservice.model.OutboxEvent;
+import ke.co.legalbridge.caseservice.model.enums.OutboxStatus;
 import ke.co.legalbridge.caseservice.repository.CaseRepository;
+import ke.co.legalbridge.caseservice.repository.OutboxEventRepository;
 import ke.co.legalbridge.caseservice.utils.CaseNumberGenerator;
 import ke.co.legalbridge.sharedlibraries.enums.CaseStatus;
 import ke.co.legalbridge.sharedlibraries.enums.ErrorCode;
@@ -16,21 +19,30 @@ import ke.co.legalbridge.sharedlibraries.exceptions.AuthSecurityException;
 import ke.co.legalbridge.sharedlibraries.exceptions.BusinessException;
 import ke.co.legalbridge.sharedlibraries.security.SecurityContextUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ke.co.legalbridge.caseevents.CaseCreatedEvent;
+import ke.co.legalbridge.caseevents.CasePayload;
+
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CaseManagementService {
     /*
      * Case Creation Overall Flow
-     * 1. Client creates a Case and adds the required details, the Case is set to "OPEN" by default
+     * 1. Client creates a Case and adds the required details, the Case is s
      * 2. Upload Case Documents (optional)
      * 3. After Step 1, publish CaseCreatedEvent to Recommendation Engine and Matchmaking Engine
-     * 4. Return best possible Lawyers depending on Clients case details
+     * 4. Return best possible Lawyers depeimport ke.co.legalbridge.caseevents.CaseCreatedEvent;
      * 5. User can request a lawyer from the list, or search their own preferred Lawyer.
      * 6. After choosing Lawyer, publish CaseMatchedEvent to Notify lawyer
      * 7. If Lawyer accepts after negotiations, publish CaseAssignedEvent to update Case Details (set Status)
@@ -42,6 +54,7 @@ public class CaseManagementService {
     private final CaseRepository caseRepository;
     private final CaseNumberGenerator caseNumberGenerator;
     private final CaseTypeService caseTypeService;
+    private final OutboxEventRepository eventRepository;
 
     private final String SERVICE_NAME = "Create-Case-Service";
 
@@ -64,7 +77,7 @@ public class CaseManagementService {
         clientCase.setCaseStatus(CaseStatus.OPEN);
         caseRepository.save(clientCase);
 
-        // TODO: Publish CaseCreatedEvent to recommendation and match making engines
+        saveOutboxEvent(clientCase);
         return "Case created successfully, we'll find you the best possible Lawyers or LawFirm's to handle your Case.";
     }
 
@@ -137,6 +150,51 @@ public class CaseManagementService {
     private String getClientsEmail(UUID clientId) {
         // TODO: Implement feign client to fetch user's email if not anonymous
         return null;
+    }
+
+    // ========== Save outbox events ===============
+    private void saveOutboxEvent(Case caseEntity) {
+        try {
+            CaseCreatedEvent event = buildCaseCreatedEvent(caseEntity);
+
+            OutboxEvent outboxEvent = OutboxEvent.builder()
+                    .aggregateId(UUID.randomUUID().toString())
+                    .aggregateType("Case Created")
+                    .eventType("CaseCreatedEvent")
+                    .exchange("x.case-created")
+                    .publishedAt(instant())
+                    .payload(event.toByteArray())
+                    .status(OutboxStatus.PENDING)
+                    .createdAt(instant())
+                    .build();
+            eventRepository.save(outboxEvent);
+            log.info("Outbox Event Published: {}", outboxEvent);
+        } catch (Exception e) {
+            throw new BusinessException(ErrorCode.DATABASE_ERROR, e.getMessage());
+        }
+    }
+
+    private CaseCreatedEvent buildCaseCreatedEvent(Case caseEntity) {
+        return CaseCreatedEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("CaseCreatedEvent")
+                .setSource(SERVICE_NAME)
+                .setPayload(
+                        CasePayload.newBuilder()
+                                .setCaseId(caseEntity.getId().toString())
+                                .setTitle(caseEntity.getTitle())
+                                .setDescription(caseEntity.getDescription())
+                                .setCaseNumber(caseEntity.getCaseNumber())
+                                .setClientId(caseEntity.getClientId().toString())
+                                .setStatus(caseEntity.getCaseStatus().toString())
+                                .build()
+                )
+                .build();
+    }
+
+    private Instant instant() {
+        Clock clock = Clock.systemUTC();
+        return Instant.now(clock).truncatedTo(ChronoUnit.SECONDS);
     }
 
 }

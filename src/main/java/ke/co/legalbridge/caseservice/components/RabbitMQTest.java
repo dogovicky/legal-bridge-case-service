@@ -5,18 +5,17 @@ import ke.co.legalbridge.caseservice.model.enums.OutboxStatus;
 import ke.co.legalbridge.caseservice.repository.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.ApplicationEvent;
 import org.springframework.context.annotation.Profile;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import ke.co.legalbridge.caseevents.CaseCreatedEvent;
+import ke.co.legalbridge.caseevents.CasePayload;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.Clock;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -28,12 +27,27 @@ public class RabbitMQTest implements CommandLineRunner {
 
     private final OutboxEventRepository eventRepository;
 
-//    @EventListener(ApplicationReadyEvent.class)
     @Override
-    public void run(String... args) throws Exception {
+    @NullMarked
+    public void run(String... args) {
         log.info("=========== Testing RabbitMQ Connection ===============");
-        String email = "dogovicky05@gmail.com";
-        byte[] payload = email.getBytes(StandardCharsets.UTF_8);
+        CaseCreatedEvent event = CaseCreatedEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("CaseCreatedEvent")
+                .setSource("case-service")
+                .setPayload(
+                        CasePayload.newBuilder()
+                                .setCaseId(UUID.randomUUID().toString())
+                                .setTitle("Test Case")
+                                .setDescription("Testing CaseCreatedEvent publishing")
+                                .setCaseNumber("CASE-001B2026")
+                                .setClientId(UUID.randomUUID().toString())
+                                .setStatus("OPEN")
+                                .build()
+                )
+                .build();
+//        String email = "dogovicky05@gmail.com";
+//        byte[] payload = event.getBytes(StandardCharsets.UTF_8);
         
         try {
             OutboxEvent outboxEvent = OutboxEvent.builder()
@@ -42,7 +56,7 @@ public class RabbitMQTest implements CommandLineRunner {
                     .eventType("CaseCreatedEvent")
                     .exchange("x.case-created")
                     .publishedAt(instant())
-                    .payload(payload)
+                    .payload(event.toByteArray())
                     .status(OutboxStatus.PENDING)
                     .createdAt(instant())
                     .build();
