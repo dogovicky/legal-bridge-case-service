@@ -6,7 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -30,8 +32,9 @@ public class OutboxEvent {
 
     private String exchange;
 
-    @Column(columnDefinition = "BYTEA")
-    private byte[] payload;
+    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String payload;
 
     @Enumerated(EnumType.STRING)
     private OutboxStatus status;

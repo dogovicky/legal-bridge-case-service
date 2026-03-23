@@ -1,5 +1,6 @@
 package ke.co.legalbridge.caseservice.service;
 
+import com.google.protobuf.util.JsonFormat;
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
 import ke.co.legalbridge.caseservice.dto.request.UpdateCaseStatusDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
@@ -156,14 +157,14 @@ public class CaseManagementService {
     private void saveOutboxEvent(Case caseEntity) {
         try {
             CaseCreatedEvent event = buildCaseCreatedEvent(caseEntity);
-
+            String payload = JsonFormat.printer().preservingProtoFieldNames().print(event);
             OutboxEvent outboxEvent = OutboxEvent.builder()
                     .aggregateId(UUID.randomUUID().toString())
                     .aggregateType("Case Created")
                     .eventType("CaseCreatedEvent")
                     .exchange("x.case-created")
                     .publishedAt(instant())
-                    .payload(event.toByteArray())
+                    .payload(payload)
                     .status(OutboxStatus.PENDING)
                     .createdAt(instant())
                     .build();

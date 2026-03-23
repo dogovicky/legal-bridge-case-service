@@ -1,5 +1,6 @@
 package ke.co.legalbridge.caseservice.components;
 
+import com.google.protobuf.util.JsonFormat;
 import ke.co.legalbridge.caseservice.model.OutboxEvent;
 import ke.co.legalbridge.caseservice.model.enums.OutboxStatus;
 import ke.co.legalbridge.caseservice.repository.OutboxEventRepository;
@@ -48,13 +49,14 @@ public class RabbitMQTest implements CommandLineRunner {
                 .build();
         
         try {
+            String payload = JsonFormat.printer().preservingProtoFieldNames().print(event);
             OutboxEvent outboxEvent = OutboxEvent.builder()
                     .aggregateId(UUID.randomUUID().toString())
                     .aggregateType("Case Created")
                     .eventType("CaseCreatedEvent")
                     .exchange("x.case-created")
                     .publishedAt(instant())
-                    .payload(event.toByteArray())
+                    .payload(payload)
                     .status(OutboxStatus.PENDING)
                     .createdAt(instant())
                     .build();

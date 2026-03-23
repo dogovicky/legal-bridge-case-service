@@ -1,5 +1,6 @@
 package ke.co.legalbridge.caseservice.components;
 
+import com.google.protobuf.util.JsonFormat;
 import jakarta.transaction.Transactional;
 import ke.co.legalbridge.caseservice.model.OutboxEvent;
 import ke.co.legalbridge.caseservice.model.enums.OutboxStatus;
@@ -29,6 +30,7 @@ public class OutboxEventPoller {
 
         for (OutboxEvent event : pendingEvents) {
             try {
+
                 rabbitTemplate.convertAndSend(
                         event.getExchange(),
                         event.getEventType(),
