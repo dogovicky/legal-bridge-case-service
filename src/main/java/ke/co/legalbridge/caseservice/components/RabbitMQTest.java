@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import ke.co.legalbridge.caseevents.CaseCreatedEvent;
 import ke.co.legalbridge.caseevents.CasePayload;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
@@ -43,11 +42,10 @@ public class RabbitMQTest implements CommandLineRunner {
                                 .setCaseNumber("CASE-001B2026")
                                 .setClientId(UUID.randomUUID().toString())
                                 .setStatus("OPEN")
+                                .setCity("Nairobi")
                                 .build()
                 )
                 .build();
-//        String email = "dogovicky05@gmail.com";
-//        byte[] payload = event.getBytes(StandardCharsets.UTF_8);
         
         try {
             OutboxEvent outboxEvent = OutboxEvent.builder()

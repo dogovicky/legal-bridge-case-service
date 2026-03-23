@@ -187,6 +187,7 @@ public class CaseManagementService {
                                 .setCaseNumber(caseEntity.getCaseNumber())
                                 .setClientId(caseEntity.getClientId().toString())
                                 .setStatus(caseEntity.getCaseStatus().toString())
+                                .setCity(caseEntity.getLocationCity())
                                 .build()
                 )
                 .build();

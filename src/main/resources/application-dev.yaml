@@ -39,6 +39,8 @@ spring:
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASSWORD}
 
+
+
     bindings:
       caseCreated:
         exchange: x.case-created
