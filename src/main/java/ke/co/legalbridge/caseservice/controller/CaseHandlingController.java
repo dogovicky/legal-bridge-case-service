@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/case")
+@RequestMapping("/api/v1/case")
 @Slf4j
 @Tag(name = "Case Handling Service", description = "Handles Case handling requests")
 @RequiredArgsConstructor

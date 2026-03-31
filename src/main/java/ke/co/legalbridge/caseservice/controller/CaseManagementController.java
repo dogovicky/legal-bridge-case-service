@@ -12,8 +12,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.UUID;
+
 @RestController
-@RequestMapping("/api/v1/case/")
+@RequestMapping("/api/v1/case")
 @RequiredArgsConstructor
 @Tag(name = "Case Management Service", description = "Handles all Case management related requests from clients.")
 public class CaseManagementController {
@@ -24,6 +27,12 @@ public class CaseManagementController {
     @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<ApiResponse<String>> createCase(@RequestBody CreateCaseDTO caseDTO) {
         return ResponseEntityBuilder.ok(caseManagementService.createCase(caseDTO)).build();
+    }
+
+    @GetMapping("/my-cases")
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<ApiResponse<List<CaseViewDTO>>> getAllClientCases() {
+        return ResponseEntityBuilder.ok(caseManagementService.clientCases()).build();
     }
 
     @GetMapping("/{caseNumber}")

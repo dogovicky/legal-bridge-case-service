@@ -6,6 +6,7 @@ import org.jspecify.annotations.NullMarked;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,5 +19,7 @@ public interface CaseRepository extends JpaRepository<Case, UUID> {
 
     @NullMarked
     Optional<Case> findById(UUID id);
+
+    List<Case> findAllByClientId(UUID clientId);
 
 }

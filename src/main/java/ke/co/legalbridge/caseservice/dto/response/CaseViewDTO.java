@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 @Builder
 public record CaseViewDTO(
+        String caseId,
         String email,
         String caseTypeName,
         String caseNumber,

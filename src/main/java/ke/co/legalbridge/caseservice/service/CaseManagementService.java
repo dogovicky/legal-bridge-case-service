@@ -32,6 +32,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -114,6 +116,23 @@ public class CaseManagementService {
         return buildCaseView(caseEntity);
     }
 
+    // ================ List client cases =============
+    public List<CaseViewDTO> clientCases() {
+        UUID userId = getCurrentUserId();
+        List<CaseViewDTO> caseViewDTOList = new ArrayList<>();
+
+        List<Case> cases = caseRepository.findAllByClientId(userId);
+        if (cases == null) {
+            return new ArrayList<>();
+        }
+
+        for (Case caseEntity : cases) {
+            CaseViewDTO caseViewDTO = buildCaseView(caseEntity);
+            caseViewDTOList.add(caseViewDTO);
+        }
+        return caseViewDTOList;
+    }
+
     // ================== HELPER METHODS ===============
     private UUID getCurrentUserId() {
         String userId = SecurityContextUtil.getCurrentUserId();
@@ -126,8 +145,10 @@ public class CaseManagementService {
     private CaseViewDTO buildCaseView(Case caseEntity) {
         String email = getClientsEmail(caseEntity.getClientId());
         String caseTypeName = getCaseTypeName(caseEntity.getCaseTypeId());
+        String caseId = caseEntity.getId().toString();
         CaseViewDTO caseViewDTO = caseMapper.createCaseViewFromCase(caseEntity);
         return new CaseViewDTO(
+                caseId,
                 email,                        // from userClient
                 caseTypeName,                   // from caseTypeCache
                 caseViewDTO.caseNumber(),
