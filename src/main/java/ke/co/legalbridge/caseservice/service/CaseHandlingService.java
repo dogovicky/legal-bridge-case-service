@@ -1,5 +1,7 @@
 package ke.co.legalbridge.caseservice.service;
 
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.util.JsonFormat;
 import ke.co.legalbridge.caseservice.dto.handlerequests.HandleRequestDTO;
 import ke.co.legalbridge.caseservice.dto.handlerequests.HandleRequestResponseDTO;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
@@ -7,9 +9,12 @@ import ke.co.legalbridge.caseservice.exceptions.HandleRequestNotFound;
 import ke.co.legalbridge.caseservice.model.Case;
 import ke.co.legalbridge.caseservice.model.CaseAssignment;
 import ke.co.legalbridge.caseservice.model.CaseHandleRequest;
+import ke.co.legalbridge.caseservice.model.OutboxEvent;
 import ke.co.legalbridge.caseservice.model.enums.HandleRequestStatus;
+import ke.co.legalbridge.caseservice.model.enums.OutboxStatus;
 import ke.co.legalbridge.caseservice.repository.CaseHandleRequestRepository;
 import ke.co.legalbridge.caseservice.repository.CaseRepository;
+import ke.co.legalbridge.caseservice.repository.OutboxEventRepository;
 import ke.co.legalbridge.sharedlibraries.enums.CaseStatus;
 import ke.co.legalbridge.sharedlibraries.enums.ErrorCode;
 import ke.co.legalbridge.sharedlibraries.exceptions.BusinessException;
@@ -19,9 +24,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ke.co.legalbridge.caseevents.CaseHandleRequestedEvent;
+import ke.co.legalbridge.caseevents.CasePayload;
+
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -43,6 +53,8 @@ public class CaseHandlingService {
     private final CaseRepository caseRepository;
     private final CaseHandleRequestRepository requestRepository;
     private final Clock clock;
+    private final CaseTypeService caseTypeService;
+    private final OutboxEventRepository outboxEventRepository;
 
     @Transactional
     public String sendHandleRequest(HandleRequestDTO handleRequestDTO) {
@@ -84,7 +96,7 @@ public class CaseHandlingService {
             return "Request already exists, please wait for the response";
         }
 
-        //TODO: Publish CaseHandleRequestCreatedEvent to Notification Service
+        saveOutboxEvent(handleRequest);
 
         return "Request sent successfully";
     }
@@ -156,5 +168,47 @@ public class CaseHandlingService {
     }
 
     // ============== HELPER METHODS ===============
+
+    private void saveOutboxEvent(CaseHandleRequest handleRequest) {
+        try {
+            CaseHandleRequestedEvent event = buildEvent(handleRequest);
+            String payloadJson = JsonFormat.printer().preservingProtoFieldNames().print(event);
+            outboxEventRepository.save(OutboxEvent.builder()
+                            .aggregateId(handleRequest.getId().toString())
+                            .aggregateType("Case Handling Request")
+                            .eventType("case.key")
+                            .exchange("legalbridge.notifications")
+                            .payload(payloadJson)
+                            .status(OutboxStatus.PENDING)
+                            .createdAt(Instant.now(clock))
+                    .build());
+        } catch (InvalidProtocolBufferException e) {
+            throw new BusinessException(ErrorCode.DATABASE_ERROR, e.getMessage());
+        }
+    }
+
+    private CaseHandleRequestedEvent buildEvent(CaseHandleRequest handleRequest) {
+        // Find Case based on Handle Request infor
+        Case caseEntity = caseRepository.findById(handleRequest.getCaseEntity().getId())
+                .orElseThrow(() -> new CaseNotFoundException("Case not found"));
+        return CaseHandleRequestedEvent.newBuilder()
+                .setEventId(UUID.randomUUID().toString())
+                .setEventType("HandleRequestCreatedEvent")
+                .setSource("Case Handling Service")
+                .setPayload(
+                        CasePayload.newBuilder()
+                                .setCaseId(caseEntity.getId().toString())
+                                .setTitle(caseEntity.getTitle())
+                                .setDescription(caseEntity.getDescription())
+                                .setCaseType(caseTypeService.getCaseTypeName(handleRequest.getCaseTypeId()))
+                                .setCaseNumber(caseEntity.getCaseNumber())
+                                .setClientId(handleRequest.getClientId().toString())
+                                .setLawyerId(handleRequest.getTargetId().toString())
+                                .setStatus(caseEntity.getCaseStatus().toString())
+                                .setCity(caseEntity.getLocationCity())
+                                .build()
+                )
+                .build();
+    }
 
 }
