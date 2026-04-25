@@ -1,4 +1,4 @@
-package ke.co.legalbridge.caseservice.dto.feignclients;
+package ke.co.legalbridge.caseservice.external.request;
 
 import java.util.UUID;
 

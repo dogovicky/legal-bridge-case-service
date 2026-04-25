@@ -1,7 +1,7 @@
 package ke.co.legalbridge.caseservice.fallbacks;
 
-import ke.co.legalbridge.caseservice.clients.profileservice.CaseTypesClient;
-import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypesDTO;
+import ke.co.legalbridge.caseservice.external.clients.CaseTypesClient;
+import ke.co.legalbridge.caseservice.external.request.CaseTypesDTO;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;

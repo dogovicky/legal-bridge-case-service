@@ -1,9 +1,9 @@
 package ke.co.legalbridge.caseservice.service;
 
 import jakarta.annotation.PostConstruct;
-import ke.co.legalbridge.caseservice.clients.profileservice.CaseTypesClient;
-import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypeDTO;
-import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypesDTO;
+import ke.co.legalbridge.caseservice.external.clients.CaseTypesClient;
+import ke.co.legalbridge.caseservice.external.request.CaseTypeDTO;
+import ke.co.legalbridge.caseservice.external.request.CaseTypesDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

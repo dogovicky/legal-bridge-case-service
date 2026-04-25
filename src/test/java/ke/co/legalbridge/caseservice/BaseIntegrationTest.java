@@ -1,8 +1,8 @@
 package ke.co.legalbridge.caseservice;
 
-import ke.co.legalbridge.caseservice.clients.profileservice.CaseTypesClient;
-import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypeDTO;
-import ke.co.legalbridge.caseservice.dto.feignclients.CaseTypesDTO;
+import ke.co.legalbridge.caseservice.external.clients.CaseTypesClient;
+import ke.co.legalbridge.caseservice.external.request.CaseTypeDTO;
+import ke.co.legalbridge.caseservice.external.request.CaseTypesDTO;
 import ke.co.legalbridge.caseservice.service.CaseTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

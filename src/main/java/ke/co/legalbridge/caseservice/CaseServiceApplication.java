@@ -14,7 +14,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 		"ke.co.legalbridge.caseservice",
 		"ke.co.legalbridge.sharedlibraries"
 })
-@EnableFeignClients(basePackages = "ke.co.legalbridge.caseservice.clients")
+@EnableFeignClients(basePackages = "ke.co.legalbridge.caseservice.external.clients")
 @EnableScheduling
 public class CaseServiceApplication {
 
