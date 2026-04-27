@@ -41,9 +41,9 @@ public class CaseDocument {
 
     private Boolean isConfidential = true;
 
-    private LocalDateTime uploadDate;
+    private LocalDateTime uploadedAt;
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+   // private LocalDateTime updatedAt;
 }
 
 

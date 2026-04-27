@@ -2,6 +2,7 @@ package ke.co.legalbridge.caseservice.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
+import ke.co.legalbridge.caseservice.dto.request.DeleteCaseRequestDTO;
 import ke.co.legalbridge.caseservice.dto.request.UpdateCaseStatusDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
 import ke.co.legalbridge.caseservice.service.CaseManagementService;
@@ -39,6 +40,12 @@ public class CaseManagementController {
     @PreAuthorize("hasAnyRole('LAWYER', 'CLIENT', 'ADMIN')")
     public ResponseEntity<ApiResponse<CaseViewDTO>> viewCaseDetails(@PathVariable String caseNumber) {
         return ResponseEntityBuilder.ok(caseManagementService.viewCaseDetails(caseNumber)).build();
+    }
+
+    @DeleteMapping("/delete-case")
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<ApiResponse<String>> deleteCase(@RequestBody DeleteCaseRequestDTO requestDTO) {
+        return ResponseEntityBuilder.ok(caseManagementService.deleteCaseByCaseNumber(requestDTO)).build();
     }
 
     @PostMapping("/update-case-status")

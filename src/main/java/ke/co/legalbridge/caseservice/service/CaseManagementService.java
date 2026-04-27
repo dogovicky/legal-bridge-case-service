@@ -2,8 +2,10 @@ package ke.co.legalbridge.caseservice.service;
 
 import com.google.protobuf.util.JsonFormat;
 import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
+import ke.co.legalbridge.caseservice.dto.request.DeleteCaseRequestDTO;
 import ke.co.legalbridge.caseservice.dto.request.UpdateCaseStatusDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
+import ke.co.legalbridge.caseservice.enumerations.CaseErrorCode;
 import ke.co.legalbridge.caseservice.exceptions.CaseAlreadyClosedException;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.mappers.CaseMapper;
@@ -87,6 +89,29 @@ public class CaseManagementService {
     // Update Case details
     public void updateCaseDetails() {
 
+    }
+
+    // Delete Case
+    @Transactional
+    public String deleteCaseByCaseNumber(DeleteCaseRequestDTO requestDTO) {
+
+        UUID clientId = getCurrentUserId();
+
+        // Validate case ownership and authentication
+        Case caseEntity = caseRepository.findByCaseNumberAndClientId(requestDTO.caseNumber(), clientId)
+                .orElseThrow(() -> CaseNotFoundException.caseNotFound(requestDTO.caseNumber(), SERVICE_NAME));
+
+        // Check if case is still in progress, must be closed first before deleting
+        if (caseEntity.getCaseStatus() == CaseStatus.IN_PROGRESS) {
+            throw new BusinessException(ErrorCode.CONFLICT, "Case still in progress. Please close before deletion.", SERVICE_NAME);
+        }
+
+        // Delete case
+        caseRepository.delete(caseEntity);
+
+        // TODO: Publish CaseDeletedEvent for notification sending
+
+        return "Case deleted successfully";
     }
 
     // View Case details

@@ -28,7 +28,7 @@ public class CaseActivityLog {
     private String activityType;
     private UUID performedBy;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT", name = "activity_details")
     private String details;
 
     private LocalDateTime createdAt;

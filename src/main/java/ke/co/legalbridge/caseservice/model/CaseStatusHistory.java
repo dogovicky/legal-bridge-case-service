@@ -25,8 +25,8 @@ public class CaseStatusHistory {
     @JoinColumn(name = "case_id")
     private Case caseEntity;
 
-    private String previousState;
-    private String newState;
+    private String previousStatus;
+    private String newStatus;
     private UUID changedBy;
     private String notes;
     private LocalDateTime changedAt;

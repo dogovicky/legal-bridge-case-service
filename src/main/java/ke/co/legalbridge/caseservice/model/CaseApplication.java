@@ -43,7 +43,9 @@ public class CaseApplication {
     private LocalDateTime appliedAt;
     private LocalDateTime respondedAt;
     private LocalDateTime withdrawnAt;
-    private LocalDateTime updatedAt;
+
+
+    //private LocalDateTime updatedAt;
 
     @OneToOne(mappedBy = "caseApplication",  cascade =  CascadeType.ALL)
     private CaseAssignment caseAssignment;

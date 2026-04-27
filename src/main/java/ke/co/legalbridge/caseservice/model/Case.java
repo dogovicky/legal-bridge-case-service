@@ -60,22 +60,22 @@ public class Case {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    @OneToOne(mappedBy = "caseEntity", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "caseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private CaseAssignment caseAssignment;
 
-    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CaseDocument> caseDocuments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "caseEntity", cascade =  CascadeType.ALL)
-    private Set<CaseApplication> caseApplications = new HashSet<>();
+    @OneToMany(mappedBy = "caseEntity", cascade =  CascadeType.ALL, orphanRemoval = true)
+    private List<CaseApplication> caseApplications = new ArrayList<>();
 
-    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CaseStatusHistory> caseStatusHistory = new ArrayList<>();
 
-    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CaseActivityLog> caseActivityLogs = new ArrayList<>();
 
-    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL)
-    private Set<CaseHandleRequest>  caseHandleRequests = new HashSet<>();
+    @OneToMany(mappedBy = "caseEntity", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CaseHandleRequest>  caseHandleRequests = new ArrayList<>();
 
 }

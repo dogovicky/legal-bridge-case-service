@@ -22,4 +22,6 @@ public interface CaseRepository extends JpaRepository<Case, UUID> {
 
     List<Case> findAllByClientId(UUID clientId);
 
+    void deleteCaseByCaseNumber(String caseNumber);
+
 }
