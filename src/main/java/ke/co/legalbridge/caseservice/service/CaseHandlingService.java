@@ -9,10 +9,11 @@ import ke.co.legalbridge.caseservice.dto.handlerequests.HandleRequestResponseDTO
 import ke.co.legalbridge.caseservice.dto.handlerequests.HandleRequestSummaryDTO;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.exceptions.HandleRequestNotFound;
+import ke.co.legalbridge.caseservice.external.clients.ClientFeignClient;
 import ke.co.legalbridge.caseservice.external.clients.LawyerFeignClient;
+import ke.co.legalbridge.caseservice.external.response.ClientProfileResponse;
 import ke.co.legalbridge.caseservice.external.response.LawyerProfileResponse;
 import ke.co.legalbridge.caseservice.model.Case;
-import ke.co.legalbridge.caseservice.model.CaseAssignment;
 import ke.co.legalbridge.caseservice.model.CaseHandleRequest;
 import ke.co.legalbridge.caseservice.model.OutboxEvent;
 import ke.co.legalbridge.caseservice.model.enums.HandleRequestStatus;
@@ -27,7 +28,6 @@ import ke.co.legalbridge.sharedlibraries.exceptions.BusinessException;
 import ke.co.legalbridge.sharedlibraries.security.SecurityContextUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +53,7 @@ public class CaseHandlingService {
     private final CaseTypeService caseTypeService;
     private final OutboxEventRepository outboxEventRepository;
     private final LawyerFeignClient lawyerFeignClient;
+    private final ClientFeignClient clientFeignClient;
 
     @Transactional
     public String sendHandleRequest(HandleRequestDTO handleRequestDTO) {
@@ -74,6 +75,7 @@ public class CaseHandlingService {
         LocalDateTime now = LocalDateTime.now(clock).withNano(0);
 
         LawyerProfileResponse lawyerProfile = lawyerFeignClient.getLawyerProfile(handleRequestDTO.targetId());
+        //ClientProfileResponse clientProfile = clientFeignClient.getClientProfile(handleRequestDTO.clientId());
 
         CaseHandleRequest handleRequest = CaseHandleRequest.builder()
                 .caseEntity(caseEntity)
@@ -91,7 +93,7 @@ public class CaseHandlingService {
             return "Request already exists, please wait for the response";
         }
 
-        saveOutboxRequestEvent(handleRequest, String.valueOf(lawyerProfile.userId()));
+        saveOutboxRequestEvent(handleRequest, String.valueOf(lawyerProfile.userId()), handleRequest.getClientId().toString());
         return "Request sent successfully";
     }
 
@@ -126,11 +128,12 @@ public class CaseHandlingService {
         }
 
         LawyerProfileResponse lawyerProfile = lawyerFeignClient.getLawyerProfile(handleRequest.getTargetId());
+        //ClientProfileResponse clientProfile = clientFeignClient.getClientProfile(handleRequest.getClientId());
 
         if (status == HandleRequestStatus.REJECTED) {
             handleRequest.setStatus(HandleRequestStatus.REJECTED);
             requestRepository.save(handleRequest);
-            saveOutboxResponseEvent(handleRequest, caseEntity, HandleRequestStatus.REJECTED, lawyerProfile.userId().toString());  // <-- publish rejection
+            saveOutboxResponseEvent(handleRequest, caseEntity, HandleRequestStatus.REJECTED, lawyerProfile.userId().toString(), handleRequest.getClientId().toString());  // <-- publish rejection
             log.info("Handle request rejected by target: {}", responseDTO.targetId());
             return "Handle request rejected";
         }
@@ -146,7 +149,7 @@ public class CaseHandlingService {
 
         requestRepository.cancelOtherRequests(caseEntity.getId(), responseDTO.targetId());
 
-        saveOutboxResponseEvent(handleRequest, caseEntity, HandleRequestStatus.ACCEPTED, lawyerProfile.userId().toString());  // <-- publish acceptance
+        saveOutboxResponseEvent(handleRequest, caseEntity, HandleRequestStatus.ACCEPTED, lawyerProfile.userId().toString(), handleRequest.getClientId().toString());  // <-- publish acceptance
         log.info("Handle request accepted by party: {}", responseDTO.targetId());
         return "Handle request has been accepted by party: " + responseDTO.targetId();
     }
@@ -174,9 +177,9 @@ public class CaseHandlingService {
 
     // ============== HELPER METHODS ===============
 
-    private void saveOutboxRequestEvent(CaseHandleRequest handleRequest, String userId) {
+    private void saveOutboxRequestEvent(CaseHandleRequest handleRequest, String lawyerUserId, String clientUserId) {
         try {
-            CaseHandleRequestedEvent event = buildRequestEvent(handleRequest, userId);
+            CaseHandleRequestedEvent event = buildRequestEvent(handleRequest, lawyerUserId, clientUserId);
             String payloadJson = JsonFormat.printer().preservingProtoFieldNames().print(event);
             outboxEventRepository.save(OutboxEvent.builder()
                     .aggregateId(handleRequest.getId().toString())
@@ -192,9 +195,9 @@ public class CaseHandlingService {
         }
     }
 
-    private void saveOutboxResponseEvent(CaseHandleRequest handleRequest, Case caseEntity, HandleRequestStatus responseStatus, String userId) {
+    private void saveOutboxResponseEvent(CaseHandleRequest handleRequest, Case caseEntity, HandleRequestStatus responseStatus, String lawyerUserId, String clientUserId) {
         try {
-            CaseHandleRequestResponsedEvent event = buildResponseEvent(handleRequest, caseEntity, responseStatus, userId);
+            CaseHandleRequestResponsedEvent event = buildResponseEvent(handleRequest, caseEntity, responseStatus, lawyerUserId, clientUserId);
             String payloadJson = JsonFormat.printer().preservingProtoFieldNames().print(event);
             outboxEventRepository.save(OutboxEvent.builder()
                     .aggregateId(handleRequest.getId().toString())
@@ -210,7 +213,7 @@ public class CaseHandlingService {
         }
     }
 
-    private CaseHandleRequestedEvent buildRequestEvent(CaseHandleRequest handleRequest, String userId) {
+    private CaseHandleRequestedEvent buildRequestEvent(CaseHandleRequest handleRequest, String lawyerUserId, String clientUserId) {
         Case caseEntity = caseRepository.findById(handleRequest.getCaseEntity().getId())
                 .orElseThrow(() -> new CaseNotFoundException("Case not found"));
 
@@ -218,21 +221,21 @@ public class CaseHandlingService {
                 .setEventId(UUID.randomUUID().toString())
                 .setEventType("CaseHandleRequestCreatedEvent")
                 .setSource("CaseHandlingService")
-                .setPayload(buildCasePayload(handleRequest, caseEntity, userId))
+                .setPayload(buildCasePayload(handleRequest, caseEntity, lawyerUserId, clientUserId))
                 .build();
     }
 
-    private CaseHandleRequestResponsedEvent buildResponseEvent(CaseHandleRequest handleRequest, Case caseEntity, HandleRequestStatus responseStatus, String userId) {
+    private CaseHandleRequestResponsedEvent buildResponseEvent(CaseHandleRequest handleRequest, Case caseEntity, HandleRequestStatus responseStatus, String lawyerUserId, String clientUserId) {
         return CaseHandleRequestResponsedEvent.newBuilder()
                 .setEventId(UUID.randomUUID().toString())
                 .setEventType("CaseHandleRequestRespondedEvent")
                 .setSource("CaseHandlingService")
                 .setStatus(responseStatus.name())
-                .setPayload(buildCasePayload(handleRequest, caseEntity, userId))
+                .setPayload(buildCasePayload(handleRequest, caseEntity, lawyerUserId, clientUserId))
                 .build();
     }
 
-    private CasePayload buildCasePayload(CaseHandleRequest handleRequest, Case caseEntity, String userId) {
+    private CasePayload buildCasePayload(CaseHandleRequest handleRequest, Case caseEntity, String lawyerUserId, String clientUserId) {
         return CasePayload.newBuilder()
                 .setCaseId(caseEntity.getId().toString())
                 .setTitle(caseEntity.getTitle())
@@ -241,7 +244,8 @@ public class CaseHandlingService {
                 .setCaseNumber(caseEntity.getCaseNumber())
                 .setClientId(handleRequest.getClientId().toString())
                 .setLawyerId(handleRequest.getTargetId().toString())
-                .setLawyerUserId(StringValue.of(userId))
+                .setLawyerUserId(StringValue.of(lawyerUserId))
+                .setClientUserId(StringValue.of(clientUserId))
                 .setStatus(caseEntity.getCaseStatus().toString())
                 .setCity(caseEntity.getLocationCity())
                 .build();

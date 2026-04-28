@@ -5,7 +5,6 @@ import ke.co.legalbridge.caseservice.dto.request.CreateCaseDTO;
 import ke.co.legalbridge.caseservice.dto.request.DeleteCaseRequestDTO;
 import ke.co.legalbridge.caseservice.dto.request.UpdateCaseStatusDTO;
 import ke.co.legalbridge.caseservice.dto.response.CaseViewDTO;
-import ke.co.legalbridge.caseservice.enumerations.CaseErrorCode;
 import ke.co.legalbridge.caseservice.exceptions.CaseAlreadyClosedException;
 import ke.co.legalbridge.caseservice.exceptions.CaseNotFoundException;
 import ke.co.legalbridge.caseservice.mappers.CaseMapper;

@@ -3,7 +3,6 @@ package ke.co.legalbridge.caseservice.external.clients;
 import ke.co.legalbridge.caseservice.configuration.FeignClientConfig;
 import ke.co.legalbridge.caseservice.external.response.LawyerProfileResponse;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
