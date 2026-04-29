@@ -14,4 +14,7 @@ public interface LawyerFeignClient {
     @GetMapping("/lawyer/{lawyerId}")
     LawyerProfileResponse getLawyerProfile(@PathVariable UUID lawyerId);
 
+    @GetMapping("/lawyer/user/{lawyerUserId}")
+    LawyerProfileResponse getLawyerProfileByUserId(@PathVariable UUID lawyerUserId);
+
 }

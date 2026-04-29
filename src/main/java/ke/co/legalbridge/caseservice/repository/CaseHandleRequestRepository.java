@@ -39,4 +39,13 @@ public interface CaseHandleRequestRepository extends JpaRepository<CaseHandleReq
             @Param("clientId") UUID clientId
     );
 
+
+    @Query("""
+            SELECT r from CaseHandleRequest r
+            JOIN FETCH r.caseEntity c
+            WHERE r.targetId = :lawyerProfileId
+            AND r.status = 'ACCEPTED'
+          """)
+    List<CaseHandleRequest> findAcceptedCasesByLawyer(@Param("lawyerProfileId") UUID lawyerProfileId);
+
 }

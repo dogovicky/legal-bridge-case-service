@@ -3,7 +3,7 @@ package ke.co.legalbridge.caseservice.external.response;
 import java.util.UUID;
 
 public record LawyerProfileResponse(
-        UUID profileId,
+        UUID id,
         UUID userId,
         String firstName,
         String lastName,
